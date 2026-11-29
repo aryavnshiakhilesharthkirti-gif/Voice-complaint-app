@@ -1,1 +1,1013 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>आवाज़ से सड़क गड्ढा शिकायत पत्र (Voice Complaint App)</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.55rem;
+    }
+
+    .header-card p {
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-listen-top {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-guided {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-demo {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .status-banner {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-banner.listening {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.78; }
+      100% { opacity: 1; }
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .form-group.active-step {
+      border: 2px solid #16a34a;
+      background: #f0fdf4;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+
+    .btn-small-listen {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .btn-mic {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      padding: 10px;
+      font-size: 0.98rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mic.recording {
+      background: var(--danger);
+    }
+
+    .thumb-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-thumb {
+      background: #312e81;
+      color: white;
+      flex: 1;
+    }
+
+    /* Letter Preview Styling */
+    .letter-paper {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      padding: 22px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      color: #000000;
+    }
+
+    .complaint-id-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      border: 1px dashed #475569;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .letter-line {
+      margin-bottom: 10px;
+    }
+
+    .fill-blank {
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1.5px dotted #334155;
+      padding: 0 4px;
+    }
+
+    .thumb-stamp {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 14px;
+      border: 2px solid #1e40af;
+      border-radius: 50px;
+      color: #1e40af;
+      font-weight: 700;
+      background: rgba(30, 64, 175, 0.08);
+      text-align: center;
+    }
+
+    .preview-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-read-letter {
+      grid-column: 1 / -1;
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-save {
+      background: #15803d;
+      color: white;
+    }
+
+    .btn-print {
+      background: #1e293b;
+      color: white;
+    }
+
+    .btn-whatsapp {
+      grid-column: 1 / -1;
+      background: #16a34a;
+      color: white;
+    }
+
+    .saved-list {
+      margin-top: 18px;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 12px;
+    }
+
+    .saved-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    /* Print Mode */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .header-card,
+      .status-banner,
+      .form-section,
+      .preview-actions,
+      .saved-list,
+      .no-print {
+        display: none !important;
+      }
+      .grid-layout {
+        display: block;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .letter-paper {
+        border: none;
+        padding: 10px;
+        font-size: 12pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header-card">
+      <h1>🎙️ बोलकर सड़क गड्ढा शिकायत पत्र भरें</h1>
+      <p>जो पढ़-लिख नहीं सकते, वे बोलकर शिकायत भरें, सुनकर जांचें, अंगूठा लगाएं और सीधे प्रिंट निकालें।</p>
+      <div class="top-actions">
+        <button class="btn btn-listen-top" onclick="speakInstructions()">🔊 पूरा तरीका सुनें</button>
+        <button class="btn btn-guided" id="guidedBtn" onclick="startGuidedMode()">🎙️ एक-एक करके बोलकर भरें</button>
+        <button class="btn btn-demo" onclick="fillDemoData()">⚡ Demo Mode (बिना माइक डेमो)</button>
+        <button class="btn btn-reset" onclick="resetForm()">🔄 नया फॉर्म</button>
+      </div>
+    </div>
+
+    <!-- Live Status Bar -->
+    <div class="status-banner" id="statusBanner">
+      <span id="statusText">तैयार है: किसी भी नीले बटन को दबाकर हिंदी में बोलें या ऊपर से 'एक-एक करके बोलकर भरें' चुनें।</span>
+      <button class="btn-small-listen" id="stopVoiceBtn" onclick="stopAllVoice()" style="display:none;">⏹️ रोकें</button>
+    </div>
+
+    <div class="grid-layout">
+      <!-- Left: Voice Input Form -->
+      <div class="card form-section">
+        <h2>1. बोलकर जानकारी भरें</h2>
+
+        <!-- Step 0: Authority -->
+        <div class="form-group" id="group-authority">
+          <div class="label-row">
+            <label for="authority">शिकायत किसे भेजनी है? (अधिकारी)</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('पहला सवाल: शिकायत किसे भेजनी है? बोलें ग्राम प्रधान, बीडीओ, या पीडब्ल्यूडी।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <select id="authority" onchange="updatePreview()">
+            <option value="ग्राम प्रधान / ग्राम पंचायत सचिव">ग्राम प्रधान / ग्राम पंचायत सचिव</option>
+            <option value="खंड विकास अधिकारी (BDO)">खंड विकास अधिकारी (BDO)</option>
+            <option value="अधिशासी अभियंता, लोक निर्माण विभाग (PWD)">अधिशासी अभियंता, लोक निर्माण विभाग (PWD)</option>
+          </select>
+          <button type="button" class="btn-mic" id="mic-authority" onclick="listenForField('authority')">🎤 बोलकर अधिकारी चुनें</button>
+        </div>
+
+        <!-- Step 1: Name -->
+        <div class="form-group" id="group-applicantName">
+          <div class="label-row">
+            <label for="applicantName">आपका पूरा नाम</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('अपना पूरा नाम बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="applicantName" placeholder="उदाहरण: रामू यादव" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-applicantName" onclick="listenForField('applicantName')">🎤 बोलकर नाम लिखें</button>
+        </div>
+
+        <!-- Step 2: Father/Husband Name -->
+        <div class="form-group" id="group-guardianName">
+          <div class="label-row">
+            <label for="guardianName">पिता / पति का नाम</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('अपने पिता या पति का नाम बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="guardianName" placeholder="उदाहरण: श्री राम बहादुर" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-guardianName" onclick="listenForField('guardianName')">🎤 बोलकर पिता/पति का नाम लिखें</button>
+        </div>
+
+        <!-- Step 3: Village & Panchayat -->
+        <div class="form-group" id="group-village">
+          <div class="label-row">
+            <label for="village">गांव / ग्राम पंचायत का नाम</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('अपने गांव और ग्राम पंचायत का नाम बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="village" placeholder="उदाहरण: रामपुर कला" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-village" onclick="listenForField('village')">🎤 बोलकर गांव का नाम लिखें</button>
+        </div>
+
+        <!-- Step 4: Block & District -->
+        <div class="form-group" id="group-blockDistrict">
+          <div class="label-row">
+            <label for="blockDistrict">ब्लॉक और जिले का नाम</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('अपने ब्लॉक और जिले का नाम बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="blockDistrict" placeholder="उदाहरण: ब्लॉक करछना, जिला प्रयागराज" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-blockDistrict" onclick="listenForField('blockDistrict')">🎤 बोलकर ब्लॉक व जिला लिखें</button>
+        </div>
+
+        <!-- Step 5: Road Location -->
+        <div class="form-group" id="group-roadLocation">
+          <div class="label-row">
+            <label for="roadLocation">किस सड़क या जगह पर गड्ढा है?</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('सड़क का नाम या जगह बताइए जहाँ गड्ढा है।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="roadLocation" placeholder="उदाहरण: मुख्य चौराहे से प्राथमिक विद्यालय जाने वाली सड़क" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-roadLocation" onclick="listenForField('roadLocation')">🎤 बोलकर सड़क की जगह लिखें</button>
+        </div>
+
+        <!-- Step 6: Extra Problem Details -->
+        <div class="form-group" id="group-problemDetail">
+          <div class="label-row">
+            <label for="problemDetail">परेशानी के बारे में खास बात</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('गड्ढे से क्या परेशानी हो रही है, अपनी भाषा में बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <textarea id="problemDetail" placeholder="उदाहरण: बारिश में पानी भरने से स्कूल के बच्चे और मोटरसाइकिल वाले गिर रहे हैं।" oninput="updatePreview()"></textarea>
+          <button type="button" class="btn-mic" id="mic-problemDetail" onclick="listenForField('problemDetail')">🎤 बोलकर परेशानी बताएं</button>
+        </div>
+
+        <!-- Step 7: Mobile Number -->
+        <div class="form-group" id="group-mobile">
+          <div class="label-row">
+            <label for="mobile">मोबाइल नंबर (यदि हो)</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('अपना मोबाइल नंबर बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="mobile" placeholder="उदाहरण: 9876543210" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-mobile" onclick="listenForField('mobile')">🎤 बोलकर मोबाइल नंबर लिखें</button>
+        </div>
+
+        <!-- Step 8: Helper Name & Thumb Impression -->
+        <div class="form-group" id="group-helperName">
+          <div class="label-row">
+            <label for="helperName">सहायक का नाम (जिसने पढ़कर सुनाया)</label>
+            <button type="button" class="btn-small-listen" onclick="speakText('जिस व्यक्ति ने यह फॉर्म भरने में मदद की है, उसका नाम बोलिए।')">🔊 प्रश्न सुनें</button>
+          </div>
+          <input type="text" id="helperName" placeholder="उदाहरण: अंकित कुमार" oninput="updatePreview()" />
+          <button type="button" class="btn-mic" id="mic-helperName" onclick="listenForField('helperName')">🎤 बोलकर सहायक का नाम लिखें</button>
+
+          <div class="thumb-box">
+            <button type="button" class="btn btn-thumb" onclick="toggleThumb()">👍 अंगूठा लगाएं / हटाएं</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Letter Preview & Actions -->
+      <div class="card">
+        <h2 class="no-print">2. तैयार शिकायत पत्र (सुनें और प्रिंट करें)</h2>
+
+        <div class="letter-paper" id="letterPaper">
+          <div class="complaint-id-bar">
+            <span>शिकायत नंबर: <span id="prevComplaintId">TIL 1001</span></span>
+            <span>दिनांक: <span id="prevDate"></span></span>
+          </div>
+
+          <div class="letter-line">
+            <strong>सेवा में,</strong><br />
+            <span class="fill-blank" id="prevAuthority">ग्राम प्रधान / ग्राम पंचायत सचिव</span>,<br />
+            ग्राम पंचायत / गांव : <span class="fill-blank" id="prevVillage">____________________</span><br />
+            ब्लॉक व जिला : <span class="fill-blank" id="prevBlockDistrict">____________________</span>
+          </div>
+
+          <div class="letter-line">
+            <strong>विषय:</strong> सड़क पर बने गहरे गड्ढों की मरम्मत करवाने के संबंध में शिकायत।
+          </div>
+
+          <div class="letter-line">
+            <strong>महोदय/महोदया,</strong><br />
+            सविनय निवेदन है कि मैं <span class="fill-blank" id="prevName">____________________</span>, पिता/पति का नाम <span class="fill-blank" id="prevGuardian">____________________</span>, ग्राम <span class="fill-blank" id="prevVillageBody">____________________</span> का स्थायी निवासी हूँ।
+          </div>
+
+          <div class="letter-line">
+            हमारे क्षेत्र में <span class="fill-blank" id="prevRoad">____________________</span> की सड़क पर बहुत बड़े और गहरे गड्ढे हो गए हैं। <span class="fill-blank" id="prevDetail">इस कारण आने-जाने में भारी कठिनाई हो रही है और आए दिन दुर्घटना का खतरा बना रहता है।</span>
+          </div>
+
+          <div class="letter-line">
+            अतः आपसे विनम्र अनुरोध है कि जनहित और ग्रामीणों की सुरक्षा को ध्यान में रखते हुए जल्द से जल्द इस सड़क के गड्ढों की मरम्मत करवाने की कृपा करें।
+          </div>
+
+          <div class="letter-line" style="margin-top: 18px;">
+            सधन्यवाद।<br /><br />
+            <strong>भवदीय / शिकायतकर्ता:</strong><br />
+            नाम : <span class="fill-blank" id="prevNameSign">____________________</span><br />
+            मोबाइल नंबर : <span class="fill-blank" id="prevMobile">____________________</span><br />
+            सहायक (पढ़कर सुनाने वाले) : <span class="fill-blank" id="prevHelper">____________________</span>
+            <div id="prevThumbContainer" style="display:none;">
+              <div class="thumb-stamp" id="prevThumbStamp">👍 बाएँ हाथ के अंगूठे का निशान प्रमाणित</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <button class="btn btn-read-letter" onclick="readFullLetter()">🔊 पूरा पत्र सुनें (जांच करें)</button>
+          <button class="btn btn-save" onclick="saveComplaint()">💾 शिकायत सेव करें</button>
+          <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट / PDF निकालें</button>
+          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp पर भेजें</button>
+        </div>
+
+        <!-- Saved Complaints from LocalStorage -->
+        <div class="saved-list">
+          <strong>📂 सेव की गई शिकायतें (LocalStorage):</strong>
+          <div id="savedComplaintsList" style="margin-top: 8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Variables
+    let currentComplaintId = generateComplaintId();
+    let hasThumbImpression = false;
+    let recognition = null;
+    let isGuidedActive = false;
+    let guidedIndex = 0;
+
+    // Guided Mode Steps (Starting with Step 0: Authority)
+    const guidedSteps = [
+      {
+        id: 'authority',
+        prompt: 'पहला सवाल: शिकायत किसे भेजनी है? बोलिए ग्राम प्रधान, बीडीओ, या पीडब्ल्यूडी।'
+      },
+      {
+        id: 'applicantName',
+        prompt: 'दूसरा सवाल: शिकायत करने वाले का पूरा नाम बोलिए।'
+      },
+      {
+        id: 'guardianName',
+        prompt: 'तीसरा सवाल: पिता या पति का नाम बोलिए।'
+      },
+      {
+        id: 'village',
+        prompt: 'चौथा सवाल: अपने गांव या ग्राम पंचायत का नाम बोलिए।'
+      },
+      {
+        id: 'blockDistrict',
+        prompt: 'पांचवां सवाल: अपने ब्लॉक और जिले का नाम बोलिए।'
+      },
+      {
+        id: 'roadLocation',
+        prompt: 'छठा सवाल: किस सड़क या जगह पर गड्ढा है? जगह का नाम बोलिए।'
+      },
+      {
+        id: 'problemDetail',
+        prompt: 'सातवां सवाल: गड्ढे से क्या परेशानी हो रही है? अपनी भाषा में बताइए।'
+      },
+      {
+        id: 'mobile',
+        prompt: 'आठवां सवाल: अपना मोबाइल नंबर बोलिए।'
+      },
+      {
+        id: 'helperName',
+        prompt: 'आखिरी सवाल: जिस सहायक ने फॉर्म भरने में मदद की है, उसका नाम बोलिए।'
+      }
+    ];
+
+    // Generate Unique Complaint Number (e.g., TIL 4821)
+    function generateComplaintId() {
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      return 'TIL ' + randomNum;
+    }
+
+    // Format Today's Date
+    function getTodayDate() {
+      const d = new Date();
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    // Initialize Page
+    window.onload = function () {
+      document.getElementById('prevComplaintId').textContent = currentComplaintId;
+      document.getElementById('prevDate').textContent = getTodayDate();
+      updatePreview();
+      renderSavedComplaints();
+    };
+
+    // Text-to-Speech Function
+    function speakText(text, callback) {
+      if (!('speechSynthesis' in window)) {
+        if (callback) callback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'hi-IN';
+      utterance.rate = 0.95;
+
+      const stopBtn = document.getElementById('stopVoiceBtn');
+      stopBtn.style.display = 'inline-block';
+
+      utterance.onend = function () {
+        stopBtn.style.display = 'none';
+        if (callback) callback();
+      };
+      utterance.onerror = function () {
+        stopBtn.style.display = 'none';
+        if (callback) callback();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakInstructions() {
+      const msg =
+        'यह बोलकर सड़क गड्ढा शिकायत पत्र भरने का ऐप है। आप ऊपर हरा बटन दबाकर एक-एक करके सभी सवालों के जवाब बोलकर भर सकते हैं। या हर खाने के नीचे नीला माइक बटन दबाकर बोल सकते हैं। अंत में पूरा पत्र सुनें बटन दबाकर जांच करें और प्रिंट निकाल लें।';
+      setStatus(msg, false);
+      speakText(msg);
+    }
+
+    function stopAllVoice() {
+      isGuidedActive = false;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (recognition) {
+        try {
+          recognition.stop();
+        } catch (e) {}
+      }
+      clearActiveHighlights();
+      setStatus('आवाज़ और माइक रोक दिया गया है।', false);
+      document.getElementById('stopVoiceBtn').style.display = 'none';
+    }
+
+    function setStatus(text, isListening) {
+      const banner = document.getElementById('statusBanner');
+      const statusText = document.getElementById('statusText');
+      statusText.textContent = text;
+      if (isListening) {
+        banner.classList.add('listening');
+      } else {
+        banner.classList.remove('listening');
+      }
+    }
+
+    function clearActiveHighlights() {
+      document.querySelectorAll('.form-group').forEach((el) => el.classList.remove('active-step'));
+      document.querySelectorAll('.btn-mic').forEach((btn) => btn.classList.remove('recording'));
+    }
+
+    // Speech-to-Text for a Single Field
+    function listenForField(fieldId, onComplete) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        const err = 'इस ब्राउज़र में बोलकर लिखने की सुविधा उपलब्ध नहीं है। कृपया Google Chrome खोलें या ऊपर Demo Mode बटन दबाएं।';
+        setStatus(err, false);
+        speakText(err);
+        return;
+      }
+
+      if (recognition) {
+        try {
+          recognition.abort();
+        } catch (e) {}
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      clearActiveHighlights();
+      const groupEl = document.getElementById('group-' + fieldId);
+      const micBtn = document.getElementById('mic-' + fieldId);
+      if (groupEl) groupEl.classList.add('active-step');
+      if (micBtn) micBtn.classList.add('recording');
+
+      setStatus('🎤 माइक चालू है... अब साफ़ हिंदी में बोलिए...', true);
+      document.getElementById('stopVoiceBtn').style.display = 'inline-block';
+
+      recognition.onresult = function (event) {
+        const spoken = event.results[0][0].transcript.trim();
+        applySpokenValue(fieldId, spoken);
+        updatePreview();
+
+        clearActiveHighlights();
+        setStatus('✅ लिखा गया: "' + spoken + '"', false);
+
+        speakText('लिखा गया: ' + spoken, function () {
+          if (onComplete) onComplete();
+        });
+      };
+
+      recognition.onerror = function (event) {
+        clearActiveHighlights();
+        const errMsg = 'आवाज़ साफ़ नहीं सुनाई दी या माइक बंद है। फिर से माइक दबाएं या Demo Mode का उपयोग करें।';
+        setStatus('⚠️ ' + errMsg, false);
+        if (!isGuidedActive) {
+          speakText(errMsg);
+        } else {
+          isGuidedActive = false;
+        }
+      };
+
+      recognition.start();
+    }
+
+    // Match Spoken Text to Form Input (including Authority Selection)
+    function applySpokenValue(fieldId, spokenText) {
+      if (fieldId === 'authority') {
+        const lower = spokenText.toLowerCase();
+        const select = document.getElementById('authority');
+        if (lower.includes('बीडीओ') || lower.includes('bdo') || lower.includes('खंड') || lower.includes('ब्लॉक')) {
+          select.value = 'खंड विकास अधिकारी (BDO)';
+        } else if (lower.includes('पीडब्ल्यूडी') || lower.includes('pwd') || lower.includes('लोक निर्माण') || lower.includes('अभियंता')) {
+          select.value = 'अधिशासी अभियंता, लोक निर्माण विभाग (PWD)';
+        } else {
+          select.value = 'ग्राम प्रधान / ग्राम पंचायत सचिव';
+        }
+      } else if (fieldId === 'mobile') {
+        // Keep digits cleanly if spoken
+        const digits = spokenText.replace(/\s+/g, '');
+        document.getElementById(fieldId).value = digits;
+      } else {
+        document.getElementById(fieldId).value = spokenText;
+      }
+    }
+
+    // Guided Voice Mode (Step-by-Step starting from Step 0 Authority)
+    function startGuidedMode() {
+      isGuidedActive = true;
+      guidedIndex = 0;
+      runNextGuidedStep();
+    }
+
+    function runNextGuidedStep() {
+      if (!isGuidedActive) return;
+
+      if (guidedIndex >= guidedSteps.length) {
+        isGuidedActive = false;
+        clearActiveHighlights();
+        const doneMsg = 'सभी सवाल पूरे हो गए हैं। अब पूरा पत्र सुनें बटन दबाकर जांच करें और अंगूठा लगाकर प्रिंट निकाल लें।';
+        setStatus('🎉 ' + doneMsg, false);
+        speakText(doneMsg);
+        return;
+      }
+
+      const step = guidedSteps[guidedIndex];
+      const groupEl = document.getElementById('group-' + step.id);
+      if (groupEl) {
+        groupEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      setStatus(`सवाल ${guidedIndex + 1}/${guidedSteps.length}: ${step.prompt}`, false);
+      speakText(step.prompt, function () {
+        if (!isGuidedActive) return;
+        listenForField(step.id, function () {
+          guidedIndex++;
+          setTimeout(runNextGuidedStep, 400);
+        });
+      });
+    }
+
+    // Toggle Digital Thumb Impression
+    function toggleThumb() {
+      hasThumbImpression = !hasThumbImpression;
+      updatePreview();
+      if (hasThumbImpression) {
+        const msg = 'बाएँ हाथ के अंगूठे का निशान पत्र पर लगा दिया गया है।';
+        setStatus('👍 ' + msg, false);
+        speakText(msg);
+      } else {
+        setStatus('अंगूठे का निशान हटा दिया गया है।', false);
+      }
+    }
+
+    // Live Update Letter Preview
+    function updatePreview() {
+      const authority = document.getElementById('authority').value;
+      const name = document.getElementById('applicantName').value.trim();
+      const guardian = document.getElementById('guardianName').value.trim();
+      const village = document.getElementById('village').value.trim();
+      const blockDistrict = document.getElementById('blockDistrict').value.trim();
+      const road = document.getElementById('roadLocation').value.trim();
+      const detail = document.getElementById('problemDetail').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+      const helper = document.getElementById('helperName').value.trim();
+
+      document.getElementById('prevAuthority').textContent = authority;
+      document.getElementById('prevVillage').textContent = village || '____________________';
+      document.getElementById('prevBlockDistrict').textContent = blockDistrict || '____________________';
+      document.getElementById('prevName').textContent = name || '____________________';
+      document.getElementById('prevGuardian').textContent = guardian || '____________________';
+      document.getElementById('prevVillageBody').textContent = village || '____________________';
+      document.getElementById('prevRoad').textContent = road || '____________________';
+      document.getElementById('prevDetail').textContent =
+        detail || 'इस कारण आने-जाने में भारी कठिनाई हो रही है और आए दिन दुर्घटना का खतरा बना रहता है।';
+      document.getElementById('prevNameSign').textContent = name || '____________________';
+      document.getElementById('prevMobile').textContent = mobile || '____________________';
+      document.getElementById('prevHelper').textContent = helper || '____________________';
+
+      const thumbContainer = document.getElementById('prevThumbContainer');
+      const thumbStamp = document.getElementById('prevThumbStamp');
+      if (hasThumbImpression) {
+        thumbContainer.style.display = 'block';
+        thumbStamp.textContent = `👍 बाएँ हाथ के अंगूठे का निशान प्रमाणित (${currentComplaintId})`;
+      } else {
+        thumbContainer.style.display = 'none';
+      }
+    }
+
+    // Read Complete Letter Aloud for Verification
+    function readFullLetter() {
+      const authority = document.getElementById('authority').value;
+      const name = document.getElementById('applicantName').value.trim() || 'नाम नहीं भरा गया है';
+      const guardian = document.getElementById('guardianName').value.trim() || 'पिता का नाम नहीं भरा गया है';
+      const village = document.getElementById('village').value.trim() || 'गांव का नाम नहीं भरा गया है';
+      const blockDistrict = document.getElementById('blockDistrict').value.trim() || 'ब्लॉक व जिला नहीं भरा गया है';
+      const road = document.getElementById('roadLocation').value.trim() || 'सड़क का स्थान नहीं भरा गया है';
+      const detail =
+        document.getElementById('problemDetail').value.trim() ||
+        'इस कारण आने-जाने में भारी कठिनाई हो रही है और दुर्घटना का खतरा बना रहता है।';
+      const thumbStatus = hasThumbImpression ? 'पत्र पर अंगूठे का निशान लगा हुआ है।' : 'अभी अंगूठे का निशान नहीं लगा है।';
+
+      const fullSpeech = `आपका शिकायत नंबर है ${currentComplaintId}। सेवा में, ${authority}, ग्राम ${village}, ${blockDistrict}। विषय: सड़क पर बने गहरे गड्ढों की मरम्मत के संबंध में। सविनय निवेदन है कि मैं ${name}, पिता या पति का नाम ${guardian}, ग्राम ${village} का निवासी हूँ। हमारे क्षेत्र में ${road} की सड़क पर गहरे गड्ढे हो गए हैं। ${detail} अतः जल्द से जल्द सड़क की मरम्मत करवाई जाए। ${thumbStatus}`;
+
+      setStatus('🔊 पूरा शिकायत पत्र पढ़कर सुनाया जा रहा है...', false);
+      speakText(fullSpeech);
+    }
+
+    // Demo Mode (Instant Fill Without Mic for Stage/Backup)
+    function fillDemoData() {
+      stopAllVoice();
+      currentComplaintId = generateComplaintId();
+      document.getElementById('prevComplaintId').textContent = currentComplaintId;
+      document.getElementById('prevDate').textContent = getTodayDate();
+
+      document.getElementById('authority').value = 'ग्राम प्रधान / ग्राम पंचायत सचिव';
+      document.getElementById('applicantName').value = 'रामू यादव';
+      document.getElementById('guardianName').value = 'श्री राम बहादुर यादव';
+      document.getElementById('village').value = 'रामपुर कला';
+      document.getElementById('blockDistrict').value = 'ब्लॉक करछना, जिला प्रयागराज';
+      document.getElementById('roadLocation').value = 'मुख्य चौराहे से प्राथमिक विद्यालय तक जाने वाली सड़क';
+      document.getElementById('problemDetail').value =
+        'बारिश का पानी गड्ढों में भरने से स्कूल जाने वाले बच्चे और दोपहिया वाहन चालक रोज गिरकर चोटिल हो रहे हैं।';
+      document.getElementById('mobile').value = '9876543210';
+      document.getElementById('helperName').value = 'अंकित कुमार';
+      hasThumbImpression = true;
+
+      updatePreview();
+      const msg = `डेमो मोड चालू: रामू यादव का पूरा शिकायत पत्र और शिकायत नंबर ${currentComplaintId} भर दिया गया है।`;
+      setStatus('⚡ ' + msg, false);
+      speakText(msg);
+    }
+
+    // Save Complaint to LocalStorage
+    function saveComplaint() {
+      const name = document.getElementById('applicantName').value.trim();
+      const village = document.getElementById('village').value.trim();
+
+      if (!name || !village) {
+        const warn = 'सेव करने से पहले कम से कम अपना नाम और गांव का नाम जरूर भरें।';
+        setStatus('⚠️ ' + warn, false);
+        speakText(warn);
+        return;
+      }
+
+      const record = {
+        id: currentComplaintId,
+        date: getTodayDate(),
+        authority: document.getElementById('authority').value,
+        name: name,
+        guardian: document.getElementById('guardianName').value.trim(),
+        village: village,
+        blockDistrict: document.getElementById('blockDistrict').value.trim(),
+        road: document.getElementById('roadLocation').value.trim(),
+        detail: document.getElementById('problemDetail').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        helper: document.getElementById('helperName').value.trim(),
+        thumb: hasThumbImpression
+      };
+
+      let saved = JSON.parse(localStorage.getItem('villagePotholeComplaints') || '[]');
+      // Replace if same ID exists, else add to top
+      saved = saved.filter((item) => item.id !== record.id);
+      saved.unshift(record);
+      localStorage.setItem('villagePotholeComplaints', JSON.stringify(saved));
+
+      renderSavedComplaints();
+      const msg = `शिकायत नंबर ${currentComplaintId} सुरक्षित रूप से सेव हो गई है।`;
+      setStatus('💾 ' + msg, false);
+      speakText(msg);
+    }
+
+    // Render Saved Complaints List
+    function renderSavedComplaints() {
+      const container = document.getElementById('savedComplaintsList');
+      const saved = JSON.parse(localStorage.getItem('villagePotholeComplaints') || '[]');
+
+      if (saved.length === 0) {
+        container.innerHTML = '<small style="color:#64748b;">अभी कोई शिकायत सेव नहीं की गई है।</small>';
+        return;
+      }
+
+      container.innerHTML = saved
+        .map(
+          (item, index) => `
+          <div class="saved-item">
+            <div>
+              <strong>${item.id}</strong> — ${item.name} (${item.village})<br/>
+              <small style="color:#475569;">दिनांक: ${item.date} | ${item.authority}</small>
+            </div>
+            <button class="btn-small-listen" onclick="loadComplaint(${index})">📄 खोलें</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // Load a Saved Complaint Back into Form
+    function loadComplaint(index) {
+      const saved = JSON.parse(localStorage.getItem('villagePotholeComplaints') || '[]');
+      const item = saved[index];
+      if (!item) return;
+
+      currentComplaintId = item.id;
+      document.getElementById('prevComplaintId').textContent = item.id;
+      document.getElementById('prevDate').textContent = item.date;
+      document.getElementById('authority').value = item.authority;
+      document.getElementById('applicantName').value = item.name;
+      document.getElementById('guardianName').value = item.guardian || '';
+      document.getElementById('village').value = item.village;
+      document.getElementById('blockDistrict').value = item.blockDistrict || '';
+      document.getElementById('roadLocation').value = item.road || '';
+      document.getElementById('problemDetail').value = item.detail || '';
+      document.getElementById('mobile').value = item.mobile || '';
+      document.getElementById('helperName').value = item.helper || '';
+      hasThumbImpression = !!item.thumb;
+
+      updatePreview();
+      setStatus(`📂 शिकायत नंबर ${item.id} लोड कर दी गई है।`, false);
+    }
+
+    // Share via WhatsApp
+    function shareWhatsApp() {
+      const letterText = document.getElementById('letterPaper').innerText;
+      const url = 'https://wa.me/?text=' + encodeURIComponent(letterText);
+      window.open(url, '_blank');
+    }
+
+    // Reset Form for New Complaint
+    function resetForm() {
+      stopAllVoice();
+      currentComplaintId = generateComplaintId();
+      document.getElementById('prevComplaintId').textContent = currentComplaintId;
+      document.getElementById('prevDate').textContent = getTodayDate();
+
+      document.getElementById('authority').selectedIndex = 0;
+      document.getElementById('applicantName').value = '';
+      document.getElementById('guardianName').value = '';
+      document.getElementById('village').value = '';
+      document.getElementById('blockDistrict').value = '';
+      document.getElementById('roadLocation').value = '';
+      document.getElementById('problemDetail').value = '';
+      document.getElementById('mobile').value = '';
+      document.getElementById('helperName').value = '';
+      hasThumbImpression = false;
+
+      updatePreview();
+      setStatus(`नया फॉर्म तैयार है। नया शिकायत नंबर: ${currentComplaintId}`, false);
+    }
+  </script>
+</body>
+</html>
